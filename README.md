@@ -165,9 +165,9 @@ GEMINI_API_KEY
 
 | Vista | Imagen |
 |--------|--------|
-| About Desktop |![](../ProyectoM3_ValentinaLeyva/src/assets/desktop_about.png) |
-| Chat mobile | ![](../ProyectoM3_ValentinaLeyva/src/assets/mobile_chat.png)|
-| Home Tablet | ![](../ProyectoM3_ValentinaLeyva/src/assets/tablet_home.png)|
+| About Desktop |![](./src/assets/desktop_about.png) |
+| Chat mobile | ![](./src/assets/mobile_chat.png)|
+| Home Tablet | ![](./src/assets/tablet_home.png)|
 
 
 ---
