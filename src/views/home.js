@@ -6,8 +6,7 @@ export function renderHome() { // esta funcion se encarga de renderizar la pagin
       <p class="eyebrow">Tu vecino amigable</p>
       <h1>Chat con Spider-Man</h1>
       <p>
-        Habla con Peter Parker: héroe de Nueva York, estudiante,
-        fotógrafo y experto en comentarios incómodos.
+        Peter Parker está disponible para conversar. No prometemos que responda mientras pelea con el Duende Verde... pero hará su mejor esfuerzo.
       </p>
 
       <a class="button button-primary" href="/chat" data-link>
