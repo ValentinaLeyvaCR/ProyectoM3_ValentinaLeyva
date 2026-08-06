@@ -5,6 +5,9 @@ import { appendAssistantMessage, appendUserMessage, getTrimmedHistory } from "..
 import { buildPayload, getCharacter } from "../engine/payload.js";
 import { normalizeAIResponse } from "../engine/normalizer.js";
 
+// Se mantiene mientras la SPA esté abierta y se reinicia al recargar la página.
+let conversation = [];
+
 export function renderChat() {
   document.querySelector("#app").innerHTML = `
     <section class="chat-page">
@@ -54,7 +57,10 @@ export function renderChat() {
   const typingIndicator = document.querySelector("#typing-indicator");
   const errorBox = document.querySelector("#chat-error");
 
-  const conversation = [];
+  conversation.forEach((message) => {
+    appendMessage(messagesContainer, message.role, message.content);
+  });
+  scrollToLatest(messagesContainer);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -65,10 +71,8 @@ export function renderChat() {
     input.value = "";
     errorBox.textContent = "";
 
-    const userMessage = document.createElement("article");
-    userMessage.className = "message message-user";
-    userMessage.innerHTML = `<p>${text}</p>`;
-    messagesContainer.appendChild(userMessage);
+    appendMessage(messagesContainer, "user", text);
+    scrollToLatest(messagesContainer);
 
     typingIndicator.hidden = false;
 
@@ -81,11 +85,9 @@ export function renderChat() {
       const normalized = normalizeAIResponse(response);
 
       if (normalized.text) {
-        const assistantMessage = document.createElement("article");
-        assistantMessage.className = "message message-character";
-        assistantMessage.innerHTML = `<p>${normalized.text}</p>`;
-        messagesContainer.appendChild(assistantMessage);
-        conversation.push(...nextMessages, { role: "assistant", content: normalized.text });
+        appendMessage(messagesContainer, "assistant", normalized.text);
+        conversation = appendAssistantMessage(nextMessages, normalized.text);
+        scrollToLatest(messagesContainer);
       }
     } catch (error) {
       errorBox.textContent = error.message || "No se pudo enviar el mensaje.";
@@ -94,3 +96,20 @@ export function renderChat() {
     }
   });
 } 
+
+function appendMessage(container, role, text) {
+  const message = document.createElement("article");
+  message.className = `message ${role === "user" ? "message-user" : "message-character"}`;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+  message.appendChild(paragraph);
+  container.appendChild(message);
+}
+
+function scrollToLatest(container) {
+  container.scrollTo({
+    top: container.scrollHeight,
+    behavior: "smooth",
+  });
+}
