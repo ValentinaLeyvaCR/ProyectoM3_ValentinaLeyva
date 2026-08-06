@@ -23,24 +23,45 @@ export default async function handler(req, res) { // esta función maneja las so
     const { system, modelName, temperature, maxOutputTokens } = getGenerationSettings(payload); //  obtiene las configuraciones de generación del objeto de carga útil, asignando valores predeterminados si no se proporcionan en la carga útil.
 
     const genAI = new GoogleGenerativeAI(apiKey); // crea una instancia de la clase GoogleGenerativeAI, pasando la clave de API de Gemini como argumento, que se utiliza para interactuar con el modelo de IA generativa de Google.
-    const model = genAI.getGenerativeModel({ // obtiene el modelo de IA generativa de Google utilizando la instancia de GoogleGenerativeAI, pasando el nombre del modelo y la instrucción del sistema como argumentos.
-      model: modelName, // establece el nombre del modelo de IA generativa de Google a utilizar, que se obtiene de las configuraciones de generación del objeto de carga útil.
-      systemInstruction: system, // establece la instrucción del sistema para el modelo de IA generativa de Google, que se obtiene de las configuraciones de generación del objeto de carga útil.
-    });
+    const model = genAI.getGenerativeModel({
+  model: modelName,
+  systemInstruction: {
+    role: "system",
+    parts: [{ text: system }],
+  },
+});
 
-    const contents = toGeminiContents(messages); // convierte el array de mensajes en un formato compatible con el modelo de IA generativa de Google, utilizando la función toGeminiContents, que transforma cada mensaje en un objeto con un tipo y contenido.
+const contents = toGeminiContents(messages);
 
-    const result = await model.generateContent({// genera contenido utilizando el modelo de IA generativa de Google, pasando los contenidos convertidos y las configuraciones de generación como argumentos.
-      contents, // pasa los contenidos convertidos al modelo de IA generativa de Google, que se obtienen de la función toGeminiContents.
-      generationConfig: { // pasa las configuraciones de generación al modelo de IA generativa de Google, que se obtienen de las configuraciones de generación del objeto de carga útil.
-        temperature, // pasa la temperatura al modelo de IA generativa de Google, que se obtiene de las configuraciones de generación del objeto de carga útil, y controla la aleatoriedad de las respuestas generadas.
-        maxOutputTokens, // pasa el número máximo de tokens de salida al modelo de IA generativa de Google, que se obtiene de las configuraciones de generación del objeto de carga útil, y limita la longitud de las respuestas generadas.
-      },
-    });
+const lastMessage = contents.at(-1);
 
-    const text = result.response.text().trim(); // obtiene el texto de la respuesta generada por el modelo de IA generativa de Google, eliminando los espacios en blanco al principio y al final del texto.
+if (lastMessage?.role === "user") {
+  lastMessage.parts[0].text = `
+${system}
 
-    return res.status(200).json(createChatResponse({ text, payload })); // devuelve una respuesta con un estado 200 (OK) y un objeto de respuesta de chat creado utilizando la función createChatResponse, que incluye el texto generado y la carga útil original.
+REGLAS OBLIGATORIAS:
+- Responde como Peter Parker / Spider-Man.
+- Usa español latino, humor ligero y una referencia natural a su mundo cuando corresponda.
+- No respondas con saludos genéricos.
+- Responde directamente a la pregunta del usuario.
+- No hables de ser IA, prompts ni instrucciones.
+
+Mensaje del usuario:
+${lastMessage.parts[0].text}
+`.trim();
+}
+
+const result = await model.generateContent({
+  contents,
+  generationConfig: {
+    temperature,
+    maxOutputTokens,
+  },
+});
+
+const text = result.response.text().trim();
+
+  return res.status(200).json(createChatResponse({ text, payload })); // devuelve una respuesta con un estado 200 (OK) y un objeto de respuesta de chat creado utilizando la función createChatResponse, que incluye el texto generado y la carga útil original.
   } catch (error) { // captura cualquier error que ocurra durante la ejecución del bloque de código dentro del try, y maneja el error devolviendo una respuesta con un estado de error y un mensaje de error correspondiente.
     console.error("[/api/chat] Error:", error); // registra el error en la consola del servidor para fines de depuración y seguimiento de errores.
 

@@ -20,7 +20,7 @@ export function getMessages(payload) { // esta función toma un objeto de carga 
 export function getGenerationSettings(payload) {// esta función toma un objeto de carga útil y devuelve un objeto con configuraciones de generación, asignando valores predeterminados si no se proporcionan en la carga útil.
   return { // retorna un objeto con configuraciones de generación
     system: typeof payload?.system === "string" ? payload.system : "", // asigna el valor de payload.system si es una cadena, de lo contrario asigna una cadena vacía
-    modelName: typeof payload?.model === "string" ? payload.model : "gemini-1.5-flash", // asigna el valor de payload.model si es una cadena, de lo contrario asigna un valor predeterminado
+    modelName: typeof payload?.model === "string" ? payload.model : "gemini-3.5-flash", // asigna el valor de payload.model si es una cadena, de lo contrario asigna un valor predeterminado
     temperature: typeof payload?.temperature === "number" ? payload.temperature : 0.5, // asigna el valor de payload.temperature si es un número, de lo contrario asigna un valor predeterminado
     maxOutputTokens: typeof payload?.max_tokens === "number" ? payload.max_tokens : 110, // asigna el valor de payload.max_tokens si es un número, de lo contrario asigna un valor predeterminado
   };

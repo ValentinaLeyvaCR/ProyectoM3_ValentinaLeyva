@@ -22,7 +22,7 @@ const CHARACTERS = {// Este objeto define los personajes disponibles, en este ca
         name: "Peter Parker / Spider-Man",// Nombre del personaje
         avatar:"🕷️", // Avatar del personaje
         systemPrompt: SYSTEM_PROMPT, // Prompt del sistema que establece el contexto y las reglas de comportamiento para la IA
-        temperature: 0.5, // Nivel de creatividad de las respuestas de la IA, donde 0 es más preciso y 1 es más creativo
+        temperature: 0.7, // Nivel de creatividad de las respuestas de la IA, donde 0 es más preciso y 1 es más creativo
     }
 };
 
@@ -36,10 +36,10 @@ export function createSystemPrompt(character) { // Esta función toma un objeto 
 
 export function buildPayload(character, messages) { // Esta función toma un objeto de personaje y un array de mensajes, y devuelve un objeto de carga útil que contiene el modelo de IA, el prompt del sistema, los mensajes, el número máximo de tokens y la temperatura. Si el objeto de personaje no tiene un prompt del sistema, utiliza un prompt predeterminado.
   return { // Devuelve un objeto de carga útil que contiene el modelo de IA, el prompt del sistema, los mensajes, el número máximo de tokens y la temperatura
-    model: "gemini-1.5-flash", // Modelo de IA a utilizar para generar respuestas
+    model: "gemini-3.5-flash", // Modelo de IA a utilizar para generar respuestas
     system: createSystemPrompt(character), // Prompt del sistema que establece el contexto y las reglas de comportamiento para la IA
     messages, // Array de mensajes que se enviarán a la IA para generar una respuesta
-    max_tokens: 150, // Número máximo de tokens que la IA puede generar en su respuesta
+    max_tokens: 1024, // Número máximo de tokens que la IA puede generar en su respuesta
     temperature: character.temperature, // Nivel de creatividad de las respuestas de la IA, donde 0 es más preciso y 1 es más creativo
   };
 }
